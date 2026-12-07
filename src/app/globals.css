@@ -2511,3 +2511,227 @@ meter.emerging {
     font-size: 19px;
   }
 }
+
+/* Phase 2 — mastery projects (อิทธิบาท 4) */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+  margin: 22px 0 36px;
+}
+.project-card {
+  text-align: left;
+  color: inherit;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.project-card:hover {
+  border-color: var(--accent);
+}
+.project-card h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+.project-card p.muted {
+  margin: 0;
+  font-size: 12px;
+}
+.project-card .status {
+  justify-self: start;
+}
+.project-week {
+  font-size: 12px;
+  margin-top: 6px;
+}
+.project-week meter {
+  margin-top: 4px;
+}
+.project-card small {
+  font-size: 11px;
+}
+.project-form {
+  margin-bottom: 36px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0 16px;
+}
+.pillar-field {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px 4px;
+  margin: 0 0 18px;
+}
+.pillar-field legend {
+  padding: 0 6px;
+  font-size: 14px;
+}
+.pillar-field legend .muted {
+  font-size: 11px;
+}
+.pillar-field > p.muted {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.pillar-field textarea {
+  margin-bottom: 12px;
+}
+.pillar-field > small {
+  display: block;
+  margin: -6px 0 12px;
+  font-size: 11px;
+}
+.pillar-chanda {
+  --pillar: var(--accent);
+}
+.pillar-viriya {
+  --pillar: var(--green);
+}
+.pillar-citta {
+  --pillar: #8fa4c8;
+}
+.pillar-vimamsa {
+  --pillar: #c49ab8;
+}
+.pillar-field,
+.pillar-card {
+  border-left-color: var(--pillar);
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.project-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.nudges {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.nudges li {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--pillar);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.nudges strong {
+  color: var(--pillar);
+  margin-right: 6px;
+}
+.pillar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 18px 0;
+}
+.pillar-card {
+  border-left: 3px solid var(--pillar);
+}
+.pillar-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--pillar);
+}
+.pillar-card h3 small {
+  font-size: 11px;
+  font-weight: 400;
+}
+.pillar-card p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  white-space: pre-line;
+}
+.pillar-card p.muted {
+  font-size: 12px;
+}
+.week-bars {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  height: 84px;
+  margin-top: 10px;
+}
+.week-bars span {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.week-bars i {
+  display: block;
+  width: 100%;
+  max-width: 34px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--border);
+}
+.week-bars span.met i {
+  background: var(--pillar);
+}
+.week-bars small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.focus-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.focus-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.focus-list li.neglected > span:first-child {
+  color: var(--muted);
+  text-decoration: underline dotted;
+}
+.log-form {
+  margin-bottom: 18px;
+}
+.log-form h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+.log-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 36px;
+}
+.log-entry {
+  padding: 14px 18px;
+}
+.log-entry .section-title {
+  margin: 0;
+}
+.log-entry p {
+  margin: 4px 0;
+  font-size: 14px;
+  white-space: pre-line;
+}
+.log-entry p.muted {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .pillar-grid {
+    grid-template-columns: 1fr;
+  }
+}

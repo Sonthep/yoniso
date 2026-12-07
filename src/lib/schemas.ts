@@ -69,11 +69,52 @@ export const weeklyNoteSchema = z.object({
   note: z.string().trim().min(1).max(5000),
 });
 export type WeeklyNote = z.infer<typeof weeklyNoteSchema> & { updatedAt: string };
+/**
+ * Mastery project (Phase 2): a learner-authored practice plan structured by
+ * the four bases of success (อิทธิบาท 4), plus a log of real practice.
+ */
+export const projectSchema = z.object({
+  id: z.uuid().optional(),
+  title: z.string().trim().min(1).max(120),
+  domain: z.string().trim().min(1).max(100),
+  /** ฉันทะ — why this matters to the learner. */
+  chanda: z.string().trim().min(1).max(2000),
+  /** วิริยะ — a sustainable cadence. */
+  sessionsPerWeek: z.number().int().min(1).max(14),
+  minutesPerSession: z.number().int().min(5).max(240),
+  /** จิตตะ — the sub-skills to give full attention to. */
+  focusAreas: z.array(z.string().trim().min(1).max(80)).min(1).max(8),
+  /** วิมังสา — how progress will be checked. */
+  vimamsa: z.string().trim().min(1).max(2000),
+});
+export const projectLogSchema = z.object({
+  projectId: z.uuid(),
+  /** Bangkok calendar date of the practice; defaults to today. */
+  date: z.iso.date().optional(),
+  minutes: z.number().int().min(1).max(600),
+  focusArea: z.string().trim().max(80).default(''),
+  did: z.string().trim().min(1).max(2000),
+  observation: z.string().trim().max(2000).default(''),
+  adjustment: z.string().trim().max(2000).default(''),
+});
+export type ProjectLog = Omit<z.infer<typeof projectLogSchema>, 'projectId' | 'date'> & {
+  id: string;
+  at: string;
+};
+export type Project = Required<Omit<z.infer<typeof projectSchema>, 'id'>> & {
+  id: string;
+  status: 'active' | 'paused' | 'done';
+  createdAt: string;
+  planUpdatedAt: string;
+  logs: ProjectLog[];
+};
 export type UserData = {
   sessions: Session[];
   journals: Journal[];
   /** One learner-written reflection per Bangkok week (Phase 2). */
   weeklyNotes?: WeeklyNote[];
+  /** Mastery projects (Phase 2). */
+  projects?: Project[];
 };
 export function validateEvidence(raw: unknown, answer: string): Assessment {
   const parsed = assessmentSchema.parse(raw);

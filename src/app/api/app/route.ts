@@ -3,7 +3,17 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { body, HttpError, rateLimit, requireIdentity, sameOrigin } from '@/lib/server';
 import { readData, writeData, deleteData } from '@/lib/store';
-import { startSchema, journalSchema, weeklyNoteSchema, type Session } from '@/lib/schemas';
+import {
+  startSchema,
+  journalSchema,
+  weeklyNoteSchema,
+  projectSchema,
+  projectLogSchema,
+  type Project,
+  type Session,
+  type UserData,
+} from '@/lib/schemas';
+import { MAX_LOGS, MAX_PROJECTS, bangkokDate, bangkokNoon } from '@/lib/mastery';
 import { getModule } from '@/lib/content';
 import { trainer } from '@/lib/trainer';
 import { learnerProfile } from '@/lib/adaptive';
@@ -21,6 +31,12 @@ function fail(e: unknown) {
     },
     { status },
   );
+}
+function findProject(data: UserData, id: unknown): Project {
+  const projectId = z.uuid().parse(id);
+  const project = data.projects?.find((p) => p.id === projectId);
+  if (!project) throw new HttpError(404, 'ไม่พบโครงการ');
+  return project;
 }
 export async function GET() {
   try {
@@ -47,6 +63,11 @@ export async function POST(request: Request) {
         'journal',
         'deleteJournal',
         'weeklyNote',
+        'projectSave',
+        'projectStatus',
+        'projectDelete',
+        'projectLog',
+        'projectDeleteLog',
         'deleteData',
       ])
       .parse(input.action);
@@ -94,6 +115,58 @@ export async function POST(request: Request) {
         .sort((a, b) => b.weekStart.localeCompare(a.weekStart))
         .slice(0, 53);
       result = entry;
+    } else if (action === 'projectSave') {
+      const { id, ...plan } = projectSchema.parse(input);
+      const now = new Date().toISOString();
+      data.projects ??= [];
+      if (id) {
+        const project = findProject(data, id);
+        Object.assign(project, plan, { planUpdatedAt: now });
+        result = project;
+      } else {
+        if (data.projects.length >= MAX_PROJECTS)
+          throw new HttpError(400, `สร้างโครงการได้สูงสุด ${MAX_PROJECTS} โครงการ`);
+        const project: Project = {
+          ...plan,
+          id: randomUUID(),
+          status: 'active',
+          createdAt: now,
+          planUpdatedAt: now,
+          logs: [],
+        };
+        data.projects.unshift(project);
+        result = project;
+      }
+    } else if (action === 'projectStatus') {
+      const project = findProject(data, input.projectId);
+      project.status = z.enum(['active', 'paused', 'done']).parse(input.status);
+      result = project;
+    } else if (action === 'projectDelete') {
+      const project = findProject(data, input.projectId);
+      data.projects = data.projects!.filter((p) => p.id !== project.id);
+    } else if (action === 'projectLog') {
+      const { projectId, date, ...log } = projectLogSchema.parse(input);
+      const project = findProject(data, projectId);
+      if (log.focusArea && !project.focusAreas.includes(log.focusArea))
+        throw new HttpError(400, 'ไม่พบจุดที่ใส่ใจนี้ในแผน');
+      const today = bangkokDate(new Date());
+      const earliest = bangkokDate(new Date(Date.now() - 60 * 86_400_000));
+      if (date && (date > today || date < earliest))
+        throw new HttpError(400, 'บันทึกย้อนหลังได้ไม่เกิน 60 วัน และไม่ใช่วันในอนาคต');
+      const entry = {
+        ...log,
+        id: randomUUID(),
+        at: date && date !== today ? bangkokNoon(date) : new Date().toISOString(),
+      };
+      project.logs = [entry, ...project.logs]
+        .sort((a, b) => b.at.localeCompare(a.at))
+        .slice(0, MAX_LOGS);
+      result = project;
+    } else if (action === 'projectDeleteLog') {
+      const project = findProject(data, input.projectId);
+      const logId = z.uuid().parse(input.logId);
+      project.logs = project.logs.filter((l) => l.id !== logId);
+      result = project;
     } else if (action === 'deleteJournal') {
       const id = z.uuid().parse(input.id);
       data.journals = data.journals.filter((j) => j.id !== id);

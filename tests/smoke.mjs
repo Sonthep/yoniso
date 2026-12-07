@@ -121,10 +121,71 @@ try {
   checks++;
   await call(cookie, 'weeklyNote', { weekStart: '2026-12-08', note: 'Not a Monday' }, 400);
   await call(cookie, 'weeklyNote', { weekStart: monday, note: '   ' }, 400);
+  // Mastery projects use another module's identity: cookies[0] has spent most
+  // of its 30 writes/minute, and a new identity would exceed the auth limit
+  // (10/minute per IP, already used by 5 sign-ins + 5 sign-outs).
+  const owner = cookies[3];
+  const plan = {
+    title: 'Synthetic songwriting',
+    domain: 'ดนตรีและการแต่งเพลง',
+    chanda: 'Tell stories through songs',
+    sessionsPerWeek: 3,
+    minutesPerSession: 30,
+    focusAreas: ['Melody', 'Lyrics'],
+    vimamsa: 'Record weekly and compare',
+  };
+  const { data: project } = await call(owner, 'projectSave', plan);
+  assert.equal(project.status, 'active');
+  checks++;
+  const { data: logged } = await call(owner, 'projectLog', {
+    projectId: project.id,
+    minutes: 25,
+    focusArea: 'Melody',
+    did: 'Wrote two melodies',
+    observation: 'Second one flows better',
+  });
+  assert.equal(logged.logs.length, 1);
+  checks++;
+  await call(
+    owner,
+    'projectLog',
+    { projectId: project.id, minutes: 10, focusArea: 'Drums', did: 'x' },
+    400,
+  );
+  await call(
+    owner,
+    'projectLog',
+    { projectId: project.id, minutes: 10, date: '2099-01-01', did: 'x' },
+    400,
+  );
+  await call(
+    cookies[1],
+    'projectLog',
+    { projectId: project.id, minutes: 10, did: 'intrusion' },
+    404,
+  );
+  await call(cookies[1], 'projectDelete', { projectId: project.id }, 404);
+  const { data: revised } = await call(owner, 'projectSave', {
+    ...plan,
+    id: project.id,
+    sessionsPerWeek: 2,
+  });
+  assert.equal(revised.sessionsPerWeek, 2);
+  assert.equal(revised.logs.length, 1);
+  checks++;
+  await call(owner, 'projectStatus', { projectId: project.id, status: 'paused' });
+  await call(owner, 'projectStatus', { projectId: project.id, status: 'archived' }, 400);
+  await call(owner, 'projectDeleteLog', { projectId: project.id, logId: logged.logs[0].id });
+  assert.equal((await read(owner)).projects[0].logs.length, 0);
+  checks++;
+  await call(owner, 'projectDelete', { projectId: project.id });
+  assert.equal((await read(owner)).projects.length, 0);
+  checks++;
+  await call(owner, 'projectSave', { ...plan, focusAreas: [] }, 400);
   await call(cookie, 'start', { moduleId: 'invalid', duration: 10 }, 400);
   await call(cookie, 'deleteData', { confirm: 'wrong' }, 400);
   console.log(
-    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal, weekly notes and unscored mock feedback.`,
+    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal, weekly notes, mastery projects and unscored mock feedback.`,
   );
 } finally {
   for (const cookie of cookies) {

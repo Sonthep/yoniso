@@ -11,6 +11,7 @@ import { Login } from './login';
 import { SessionPanel } from './session-panel';
 import { SettingsPanel } from './settings';
 import { SkillTreePanel } from './skill-tree-panel';
+import { MasteryProjects } from './mastery-projects';
 import { api, type Lang, type StartConfig, type User, type View } from './shared';
 import { Training } from './training';
 import { WeeklyReviewPanel } from './weekly-review';
@@ -242,6 +243,21 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                   remove={(id) =>
                     run(async () => {
                       await api('deleteJournal', { id });
+                      await refresh();
+                    })
+                  }
+                />
+              )}
+              {view === 'mastery' && (
+                <MasteryProjects
+                  projects={data.projects ?? []}
+                  busy={busy}
+                  lang={lang}
+                  t={t}
+                  start={start}
+                  call={(action, input) =>
+                    run(async () => {
+                      await api(action, input);
                       await refresh();
                     })
                   }

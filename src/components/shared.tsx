@@ -5,6 +5,7 @@ import {
   GitFork,
   History,
   LayoutDashboard,
+  Mountain,
   Network,
   NotebookPen,
   Sparkles,
@@ -21,6 +22,7 @@ export type View =
   | 'journal'
   | 'review'
   | 'tree'
+  | 'mastery'
   | 'library'
   | 'history'
   | 'settings'
@@ -32,6 +34,7 @@ export const nav = [
   { id: 'dashboard', th: 'ภาพรวมของคุณ', en: 'Overview', icon: LayoutDashboard },
   { id: 'training', th: 'พื้นที่ฝึกความคิด', en: 'Training center', icon: Compass },
   { id: 'journal', th: 'บันทึกปัญญา', en: 'Wisdom journal', icon: NotebookPen },
+  { id: 'mastery', th: 'โครงการฝึกฝน', en: 'Mastery projects', icon: Mountain },
   { id: 'tree', th: 'แผนผังทักษะ', en: 'Skill tree', icon: GitFork },
   { id: 'review', th: 'สรุปรายสัปดาห์', en: 'Weekly review', icon: CalendarCheck },
   { id: 'library', th: 'คลังความรู้', en: 'Wisdom library', icon: BookOpen },
