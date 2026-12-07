@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { Session, UserData } from '@/lib/schemas';
 import { CommandPalette, Sidebar, Topbar } from './app-chrome';
@@ -81,14 +81,22 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
     setMobile(false);
     setError('');
   }
-  async function run(fn: () => Promise<void>) {
+  // One server action at a time: the ref blocks double clicks that land before
+  // React re-renders with busy=true. Resolves true when the action succeeded.
+  const inFlight = useRef(false);
+  async function run(fn: () => Promise<void>): Promise<boolean> {
+    if (inFlight.current) return false;
+    inFlight.current = true;
     setBusy(true);
     setError('');
     try {
       await fn();
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'เกิดข้อผิดพลาด');
+      return false;
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
@@ -197,7 +205,14 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
           ) : (
             <>
               {view === 'dashboard' && (
-                <Dashboard sessions={data.sessions} lang={lang} t={t} go={go} start={start} />
+                <Dashboard
+                  sessions={data.sessions}
+                  busy={busy}
+                  lang={lang}
+                  t={t}
+                  go={go}
+                  start={start}
+                />
               )}
               {view === 'training' && <Training busy={busy} start={start} t={t} lang={lang} />}
               {view === 'session' && session && (
@@ -213,6 +228,7 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                 <JournalPanel
                   journals={data.journals}
                   busy={busy}
+                  lang={lang}
                   t={t}
                   save={(input) =>
                     run(async () => {
@@ -229,7 +245,7 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                   }
                 />
               )}
-              {view === 'library' && <Library t={t} start={start} />}
+              {view === 'library' && <Library busy={busy} t={t} start={start} />}
               {view === 'history' && (
                 <History
                   sessions={data.sessions}

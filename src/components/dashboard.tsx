@@ -16,12 +16,14 @@ import { icons, Mandala, type Lang, type StartConfig, type T, type View } from '
 
 export function Dashboard({
   sessions,
+  busy,
   lang,
   t,
   go,
   start,
 }: {
   sessions: Session[];
+  busy: boolean;
   lang: Lang;
   t: T;
   go: (v: View) => void;
@@ -129,6 +131,7 @@ export function Dashboard({
             index={i}
             lang={lang}
             count={completed.filter((s) => s.moduleId === m.id).length}
+            disabled={busy}
             onClick={() => quickStart(m.id, 30)}
           />
         ))}
@@ -149,7 +152,11 @@ export function Dashboard({
                 'Recommended from your least-practised module to broaden your practice.',
               )}
             </p>
-            <button className="text-button gold" onClick={() => quickStart(suggested.id, 15)}>
+            <button
+              className="text-button gold"
+              disabled={busy}
+              onClick={() => quickStart(suggested.id, 15)}
+            >
               {t('ลองบทฝึก 15 นาที', 'Try a 15-minute practice')}
             </button>
           </div>
@@ -204,17 +211,19 @@ function ModuleCard({
   index,
   lang,
   count,
+  disabled,
   onClick,
 }: {
   m: (typeof modules)[number];
   index: number;
   lang: Lang;
   count: number;
+  disabled: boolean;
   onClick: () => void;
 }) {
   const Icon = icons[m.icon];
   return (
-    <button className="module-card" onClick={onClick}>
+    <button className="module-card" disabled={disabled} onClick={onClick}>
       <div className="module-top">
         <span className={`module-symbol tone-${index}`}>
           <Icon size={24} strokeWidth={1.5} />

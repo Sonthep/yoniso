@@ -1,7 +1,15 @@
 import { domains, modules } from '@/lib/content';
 import { Heading, icons, type StartConfig, type T } from './shared';
 
-export function Library({ t, start }: { t: T; start: (config: StartConfig) => Promise<void> }) {
+export function Library({
+  busy,
+  t,
+  start,
+}: {
+  busy: boolean;
+  t: T;
+  start: (config: StartConfig) => Promise<void>;
+}) {
   return (
     <>
       <Heading
@@ -38,6 +46,7 @@ export function Library({ t, start }: { t: T; start: (config: StartConfig) => Pr
                 <p className="muted">{m.application}</p>
                 <button
                   className="text-button gold"
+                  disabled={busy}
                   onClick={() =>
                     start({
                       moduleId: m.id,

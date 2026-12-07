@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { NotebookPen, Trash2 } from 'lucide-react';
 import type { Journal } from '@/lib/schemas';
-import { Empty, Heading, type T } from './shared';
+import { Empty, Heading, type Lang, type T } from './shared';
 
 const journalFields = [
   ['event', 'เหตุการณ์', 'What happened'],
@@ -21,18 +21,24 @@ export function JournalPanel({
   busy,
   save,
   remove,
+  lang,
   t,
 }: {
   journals: Journal[];
   busy: boolean;
-  save: (input: Record<string, unknown>) => Promise<void>;
+  save: (input: Record<string, unknown>) => Promise<boolean>;
   remove: (id: string) => void;
+  lang: Lang;
   t: T;
 }) {
   const [writing, setWriting] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    await save(Object.fromEntries(new FormData(e.currentTarget)));
+    const form = e.currentTarget;
+    if (await save(Object.fromEntries(new FormData(form)))) {
+      form.reset();
+      setWriting(false);
+    }
   }
   return (
     <>
@@ -99,7 +105,9 @@ export function JournalPanel({
                 </button>
               </div>
               <small className="muted">
-                {new Date(j.createdAt).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok' })}
+                {new Date(j.createdAt).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', {
+                  timeZone: 'Asia/Bangkok',
+                })}
               </small>
               {journalFields
                 .filter(([key]) => j[key])
