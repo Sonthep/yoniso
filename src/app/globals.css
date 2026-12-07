@@ -2735,3 +2735,127 @@ meter.emerging {
     grid-template-columns: 1fr;
   }
 }
+
+/* Phase 2 — learning memory */
+.switch-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 0;
+  cursor: pointer;
+}
+.switch-row input,
+.inline-check input {
+  width: auto;
+  display: inline-block;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+.switch-row strong {
+  display: block;
+  font-size: 15px;
+}
+.switch-row small {
+  display: block;
+  font-size: 12px;
+}
+.memory-pending {
+  border-color: var(--accent);
+}
+.memory-pending h3,
+.memory-preview h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+/* Scoped to the memory page: other pages lay panels out in grids. */
+.memory-switch ~ section.panel {
+  margin-top: 18px;
+}
+.memory-group h4 {
+  font-size: 12px;
+  color: var(--accent);
+  margin: 16px 0 6px;
+  letter-spacing: 0.03em;
+}
+.memory-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.memory-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+}
+.memory-list li > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.memory-list li.is-hidden {
+  opacity: 0.5;
+}
+.memory-list p {
+  margin: 0;
+  font-size: 14px;
+}
+.memory-list small {
+  font-size: 11px;
+}
+.memory-tag {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.memory-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.memory-editor {
+  width: 100%;
+  margin: 8px 0;
+}
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.inline-check input {
+  margin: 0;
+}
+.module-checks {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.module-checks legend {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.memory-preview pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.memory-preview select {
+  width: auto;
+}

@@ -90,6 +90,7 @@ test('simulated and unfinished practice never raises a level', () => {
     feedback: 'f',
     question: 'q',
     nextExercise: 'n',
+    memoryCandidates: [],
     dimensions: dimensions.map((skill) => ({
       skill,
       score: null,

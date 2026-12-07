@@ -9,6 +9,7 @@ import {
   weeklyNoteSchema,
   projectSchema,
   projectLogSchema,
+  memorySchema,
   type Project,
   type Session,
   type UserData,
@@ -16,7 +17,7 @@ import {
 import { MAX_LOGS, MAX_PROJECTS, bangkokDate, bangkokNoon } from '@/lib/mastery';
 import { getModule } from '@/lib/content';
 import { trainer } from '@/lib/trainer';
-import { learnerProfile } from '@/lib/adaptive';
+import { MAX_MEMORIES, addProposals, memoryContext, prefsOf } from '@/lib/memory';
 export const runtime = 'nodejs';
 function fail(e: unknown) {
   const status = e instanceof HttpError ? e.status : e instanceof z.ZodError ? 400 : 500;
@@ -68,6 +69,10 @@ export async function POST(request: Request) {
         'projectDelete',
         'projectLog',
         'projectDeleteLog',
+        'memorySave',
+        'memoryDelete',
+        'memoryReview',
+        'memoryPrefs',
         'deleteData',
       ])
       .parse(input.action);
@@ -167,6 +172,63 @@ export async function POST(request: Request) {
       const logId = z.uuid().parse(input.logId);
       project.logs = project.logs.filter((l) => l.id !== logId);
       result = project;
+    } else if (action === 'memorySave') {
+      const { id, ...fields } = memorySchema.parse(input);
+      const now = new Date().toISOString();
+      data.memories ??= [];
+      if (id) {
+        const memory = data.memories.find((m) => m.id === id);
+        if (!memory) throw new HttpError(404, 'ไม่พบความจำนี้');
+        Object.assign(memory, fields, { updatedAt: now });
+        result = memory;
+      } else {
+        if (data.memories.filter((m) => m.status === 'active').length >= MAX_MEMORIES)
+          throw new HttpError(400, `บันทึกความจำได้สูงสุด ${MAX_MEMORIES} รายการ`);
+        const memory = {
+          ...fields,
+          id: randomUUID(),
+          source: 'user' as const,
+          status: 'active' as const,
+          createdAt: now,
+          updatedAt: now,
+        };
+        data.memories.unshift(memory);
+        result = memory;
+      }
+    } else if (action === 'memoryDelete') {
+      const id = z.uuid().parse(input.id);
+      data.memories = (data.memories ?? []).filter((m) => m.id !== id);
+    } else if (action === 'memoryReview') {
+      const id = z.uuid().parse(input.id);
+      const decision = z.enum(['accept', 'reject']).parse(input.decision);
+      const memory = data.memories?.find((m) => m.id === id && m.status === 'pending');
+      if (!memory) throw new HttpError(404, 'ไม่พบข้อเสนอนี้');
+      if (decision === 'reject') data.memories = data.memories!.filter((m) => m.id !== id);
+      else {
+        if (data.memories!.filter((m) => m.status === 'active').length >= MAX_MEMORIES)
+          throw new HttpError(400, `บันทึกความจำได้สูงสุด ${MAX_MEMORIES} รายการ`);
+        if (input.text !== undefined) memory.text = memorySchema.shape.text.parse(input.text);
+        memory.status = 'active';
+        memory.updatedAt = new Date().toISOString();
+        result = memory;
+      }
+    } else if (action === 'memoryPrefs') {
+      const prefs = z
+        .object({
+          useWithAI: z.boolean().optional(),
+          hide: z.string().max(200).optional(),
+          unhide: z.string().max(200).optional(),
+        })
+        .parse(input);
+      const current = prefsOf(data);
+      const hidden = new Set(current.hidden);
+      if (prefs.hide) hidden.add(prefs.hide);
+      if (prefs.unhide) hidden.delete(prefs.unhide);
+      data.memoryPrefs = {
+        useWithAI: prefs.useWithAI ?? current.useWithAI,
+        hidden: [...hidden].slice(-500),
+      };
+      result = data.memoryPrefs;
     } else if (action === 'deleteJournal') {
       const id = z.uuid().parse(input.id);
       data.journals = data.journals.filter((j) => j.id !== id);
@@ -188,8 +250,15 @@ export async function POST(request: Request) {
         const assessment = await trainer().assess(
           session,
           answer,
-          learnerProfile(data.sessions, session.moduleId),
+          memoryContext(data, session.moduleId),
         );
+        if (assessment.memoryCandidates.length && prefsOf(data).useWithAI)
+          data.memories = addProposals(
+            data.memories ?? [],
+            assessment.memoryCandidates,
+            new Date().toISOString(),
+            randomUUID,
+          );
         session.messages.push(
           { role: 'user', phase: session.phase, text: answer },
           {

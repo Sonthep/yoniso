@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Brain,
   Compass,
   CalendarCheck,
   GitFork,
@@ -25,6 +26,7 @@ export type View =
   | 'mastery'
   | 'library'
   | 'history'
+  | 'memory'
   | 'settings'
   | 'session';
 export type User = { id: string; email: string; demo: boolean } | null;
@@ -39,6 +41,7 @@ export const nav = [
   { id: 'review', th: 'สรุปรายสัปดาห์', en: 'Weekly review', icon: CalendarCheck },
   { id: 'library', th: 'คลังความรู้', en: 'Wisdom library', icon: BookOpen },
   { id: 'history', th: 'เส้นทางการฝึก', en: 'Training history', icon: History },
+  { id: 'memory', th: 'ความจำการเรียนรู้', en: 'Learning memory', icon: Brain },
 ] as const;
 
 export const icons = {

@@ -20,6 +20,21 @@ export const journalSchema = z.object({
   outcome: z.string().max(5000),
   lesson: z.string().max(5000),
 });
+/** Memory categories a learner can write (plan §17). */
+export const memoryCategories = [
+  'goal',
+  'style',
+  'preference',
+  'concept',
+  'mistake',
+  'insight',
+  'question',
+] as const;
+/**
+ * Categories the AI may *propose*: learning content only, never personality,
+ * mental health, values or worth (plan §17). Proposals need learner approval.
+ */
+export const aiMemoryCategories = ['concept', 'mistake', 'insight', 'question'] as const;
 export const assessmentSchema = z.object({
   simulated: z.boolean(),
   feedback: z.string().min(1).max(5000),
@@ -37,6 +52,16 @@ export const assessmentSchema = z.object({
     )
     .length(10),
   nextExercise: z.string().max(2000),
+  /** Up to two learning memories the AI proposes, each quoting the answer. */
+  memoryCandidates: z
+    .array(
+      z.object({
+        category: z.enum(aiMemoryCategories),
+        text: z.string().min(1).max(200),
+        evidence: z.string().max(500),
+      }),
+    )
+    .max(2),
 });
 export type Assessment = z.infer<typeof assessmentSchema>;
 export type Skill = (typeof dimensions)[number];
@@ -108,6 +133,32 @@ export type Project = Required<Omit<z.infer<typeof projectSchema>, 'id'>> & {
   planUpdatedAt: string;
   logs: ProjectLog[];
 };
+export const memorySchema = z.object({
+  id: z.uuid().optional(),
+  category: z.enum(memoryCategories),
+  text: z.string().trim().min(1).max(300),
+  moduleIds: z
+    .array(z.enum(['analytical', 'causal', 'learning', 'practical', 'mastery']))
+    .max(5)
+    .default([]),
+  pinned: z.boolean().default(false),
+});
+export type Memory = Omit<z.infer<typeof memorySchema>, 'id'> & {
+  id: string;
+  source: 'user' | 'ai';
+  /** AI proposals stay pending until the learner accepts them. */
+  status: 'active' | 'pending';
+  /** For AI proposals: the quoted words from the learner's answer. */
+  evidence?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+export type MemoryPrefs = {
+  /** Send approved memories and session summaries to the AI trainer. */
+  useWithAI: boolean;
+  /** Keys of derived memories the learner chose to hide. */
+  hidden: string[];
+};
 export type UserData = {
   sessions: Session[];
   journals: Journal[];
@@ -115,9 +166,17 @@ export type UserData = {
   weeklyNotes?: WeeklyNote[];
   /** Mastery projects (Phase 2). */
   projects?: Project[];
+  /** Long-term learning memory (Phase 2). */
+  memories?: Memory[];
+  memoryPrefs?: MemoryPrefs;
 };
 export function validateEvidence(raw: unknown, answer: string): Assessment {
   const parsed = assessmentSchema.parse(raw);
+  for (const c of parsed.memoryCandidates) {
+    if (parsed.simulated) throw new Error('Mock assessment cannot propose memories');
+    if (!c.evidence.trim() || !answer.includes(c.evidence))
+      throw new Error('Memory candidates must quote the user answer');
+  }
   for (const d of parsed.dimensions) {
     if (d.score !== null && (!d.evidence.trim() || !answer.includes(d.evidence)))
       throw new Error('Assessment evidence must quote the user answer');

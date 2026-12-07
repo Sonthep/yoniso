@@ -182,10 +182,41 @@ try {
   assert.equal((await read(owner)).projects.length, 0);
   checks++;
   await call(owner, 'projectSave', { ...plan, focusAreas: [] }, 400);
+  // Learning memory, on another identity with write budget left.
+  const learner = cookies[2];
+  const { data: goal } = await call(learner, 'memorySave', {
+    category: 'goal',
+    text: 'Write songs that tell honest stories',
+    moduleIds: ['mastery'],
+  });
+  assert.equal(goal.source, 'user');
+  checks++;
+  const { data: edited } = await call(learner, 'memorySave', {
+    id: goal.id,
+    category: 'goal',
+    text: 'Write honest story songs',
+    pinned: true,
+  });
+  assert.equal(edited.pinned, true);
+  checks++;
+  await call(cookies[1], 'memoryDelete', { id: goal.id });
+  assert.equal((await read(learner)).memories.length, 1);
+  checks++;
+  await call(learner, 'memorySave', { category: 'personality', text: 'x' }, 400);
+  await call(learner, 'memoryReview', { id: goal.id, decision: 'accept' }, 404);
+  const { data: prefs } = await call(learner, 'memoryPrefs', {
+    useWithAI: false,
+    hide: 'session:x',
+  });
+  assert.deepEqual(prefs, { useWithAI: false, hidden: ['session:x'] });
+  checks++;
+  await call(learner, 'memoryDelete', { id: goal.id });
+  assert.equal((await read(learner)).memories.length, 0);
+  checks++;
   await call(cookie, 'start', { moduleId: 'invalid', duration: 10 }, 400);
   await call(cookie, 'deleteData', { confirm: 'wrong' }, 400);
   console.log(
-    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal, weekly notes, mastery projects and unscored mock feedback.`,
+    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal, weekly notes, mastery projects, learning memory and unscored mock feedback.`,
   );
 } finally {
   for (const cookie of cookies) {

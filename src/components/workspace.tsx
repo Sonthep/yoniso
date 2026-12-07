@@ -12,6 +12,7 @@ import { SessionPanel } from './session-panel';
 import { SettingsPanel } from './settings';
 import { SkillTreePanel } from './skill-tree-panel';
 import { MasteryProjects } from './mastery-projects';
+import { LearningMemory } from './learning-memory';
 import { api, type Lang, type StartConfig, type User, type View } from './shared';
 import { Training } from './training';
 import { WeeklyReviewPanel } from './weekly-review';
@@ -255,6 +256,20 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                   lang={lang}
                   t={t}
                   start={start}
+                  call={(action, input) =>
+                    run(async () => {
+                      await api(action, input);
+                      await refresh();
+                    })
+                  }
+                />
+              )}
+              {view === 'memory' && (
+                <LearningMemory
+                  data={data}
+                  busy={busy}
+                  lang={lang}
+                  t={t}
                   call={(action, input) =>
                     run(async () => {
                       await api(action, input);
