@@ -2,6 +2,7 @@ import {
   BookOpen,
   Compass,
   CalendarCheck,
+  GitFork,
   History,
   LayoutDashboard,
   Network,
@@ -15,7 +16,15 @@ import {
 export type T = (th: string, en: string) => string;
 export type Lang = 'th' | 'en';
 export type View =
-  'dashboard' | 'training' | 'journal' | 'review' | 'library' | 'history' | 'settings' | 'session';
+  | 'dashboard'
+  | 'training'
+  | 'journal'
+  | 'review'
+  | 'tree'
+  | 'library'
+  | 'history'
+  | 'settings'
+  | 'session';
 export type User = { id: string; email: string; demo: boolean } | null;
 export type StartConfig = Record<string, unknown>;
 
@@ -23,6 +32,7 @@ export const nav = [
   { id: 'dashboard', th: 'ภาพรวมของคุณ', en: 'Overview', icon: LayoutDashboard },
   { id: 'training', th: 'พื้นที่ฝึกความคิด', en: 'Training center', icon: Compass },
   { id: 'journal', th: 'บันทึกปัญญา', en: 'Wisdom journal', icon: NotebookPen },
+  { id: 'tree', th: 'แผนผังทักษะ', en: 'Skill tree', icon: GitFork },
   { id: 'review', th: 'สรุปรายสัปดาห์', en: 'Weekly review', icon: CalendarCheck },
   { id: 'library', th: 'คลังความรู้', en: 'Wisdom library', icon: BookOpen },
   { id: 'history', th: 'เส้นทางการฝึก', en: 'Training history', icon: History },

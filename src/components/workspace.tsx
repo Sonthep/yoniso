@@ -10,6 +10,7 @@ import { Library } from './library';
 import { Login } from './login';
 import { SessionPanel } from './session-panel';
 import { SettingsPanel } from './settings';
+import { SkillTreePanel } from './skill-tree-panel';
 import { api, type Lang, type StartConfig, type User, type View } from './shared';
 import { Training } from './training';
 import { WeeklyReviewPanel } from './weekly-review';
@@ -244,6 +245,15 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                       await refresh();
                     })
                   }
+                />
+              )}
+              {view === 'tree' && (
+                <SkillTreePanel
+                  sessions={data.sessions}
+                  busy={busy}
+                  lang={lang}
+                  t={t}
+                  start={start}
                 />
               )}
               {view === 'review' && (

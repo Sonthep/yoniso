@@ -36,7 +36,9 @@ Phase 2 (first slice) implements the engine in `src/lib/adaptive.ts` as pure, de
 
 **Weekly review** (`src/lib/review.ts`, Weekly review page): a Monday–Sunday summary in Asia/Bangkok time with completed/started sessions vs. the previous week, practice days, planned minutes, contexts, journal count, answer revisions and hints (self-correction signals), real-evidence skill changes against the learner's earlier average, and the learner's own take-aways (session reflections and journal lessons) for retrieval. For the current week it adds the engine's top focus and modules due by the end of next week. The learner can write one reflection per week (`weeklyNotes` in the learner aggregate, upserted, at most 53 kept, included in export and deletion) and page back 12 weeks.
 
-Not yet: detailed skill tree, mastery projects, user-editable long-term memories, bias/mistake pattern tracking.
+**Skill tree and ranks** (`src/lib/skill-tree.ts`, Skill tree page): the five paths branch into the skills they train (shared skills appear under each path). A skill reaches rubric level L only when at least 2 completed sessions scored ≥ L in real evidence; level 4 also requires those sessions at intermediate/advanced difficulty and level 5 also requires two different domains. Each skill shows its next milestone (score, sessions still needed, harder challenge, new context). Path mastery is the mean level of its skills. Practice ranks I–VII (Seeker → Sage) are earned in order from breadth and depth of demonstrated levels (e.g. Analyst: 5 skills at 3+ and 3 paths with every skill at 2+), never from XP, streaks or one answer, and are labelled as a game layer, not Buddhist attainment or certified wisdom.
+
+Not yet: mastery projects, user-editable long-term memories, bias/mistake pattern tracking.
 
 ## Folder structure
 `src/app` pages and API; `src/components` interactive UI; `src/lib` domain, providers and storage; `supabase` migration/seed; `tests` critical domain/security tests.

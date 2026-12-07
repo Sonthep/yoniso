@@ -2350,3 +2350,164 @@ meter.emerging {
     align-items: flex-start;
   }
 }
+
+/* Phase 2 — skill tree and ranks */
+.rank-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  margin-bottom: 18px;
+  background: linear-gradient(115deg, var(--surface), var(--gold-bg));
+}
+.rank-card > div {
+  flex: 1;
+  min-width: 0;
+}
+.rank-card h2 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+.rank-card h2 small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.rank-badge {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 600;
+}
+.rank-icon {
+  color: var(--accent);
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+.rank-reqs {
+  list-style: none;
+  margin: 6px 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.rank-reqs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.rank-reqs li.met {
+  color: var(--green);
+}
+.rank-card > div > small {
+  display: block;
+  font-size: 11px;
+}
+.tree {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+  margin: 18px 0 36px;
+}
+.tree-path header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.tree-path header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.tree-path header .eyebrow {
+  margin: 0;
+  font-size: 9px;
+}
+.path-mastery {
+  margin-left: auto;
+  font-size: 22px;
+  color: var(--accent);
+  font-family: 'Cormorant Garamond', serif;
+}
+.path-mastery small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 2px;
+}
+.tree-skills {
+  list-style: none;
+  margin: 0 0 12px 21px;
+  padding: 0 0 0 18px;
+  border-left: 1px dashed var(--border);
+  display: grid;
+  gap: 12px;
+}
+.tree-skills li {
+  position: relative;
+}
+.tree-skills li::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 12px;
+  width: 12px;
+  border-top: 1px dashed var(--border);
+}
+.tree-skill-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tree-skill-top strong {
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tree-skills p.muted {
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+.tree-skills small {
+  font-size: 11px;
+}
+.pips {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.pips span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  opacity: 0.45;
+}
+.pips span.on {
+  background: var(--accent);
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .rank-icon {
+    display: none;
+  }
+  .rank-card {
+    gap: 14px;
+  }
+  .rank-badge {
+    width: 48px;
+    height: 48px;
+    font-size: 19px;
+  }
+}
