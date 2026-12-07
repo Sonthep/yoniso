@@ -39,6 +39,10 @@ export const assessmentSchema = z.object({
   nextExercise: z.string().max(2000),
 });
 export type Assessment = z.infer<typeof assessmentSchema>;
+export type Skill = (typeof dimensions)[number];
+export type Confidence = 'low' | 'medium' | 'high';
+/** One real (non-simulated) scored observation, kept for every answer. */
+export type EvidenceEntry = { skill: Skill; score: number; confidence: Confidence; at: string };
 export type Session = {
   id: string;
   moduleId: string;
@@ -52,7 +56,10 @@ export type Session = {
   completedAt?: string;
   reflection?: string;
   messages: { role: 'user' | 'assistant'; text: string; phase: number }[];
+  /** Latest assessment, shown in the session view. */
   assessment?: Assessment;
+  /** Compact log of every real scored observation in this session (Phase 2). */
+  evidence?: EvidenceEntry[];
 };
 export type Journal = z.infer<typeof journalSchema> & { id: string; createdAt: string };
 export type UserData = { sessions: Session[]; journals: Journal[] };

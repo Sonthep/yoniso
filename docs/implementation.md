@@ -26,7 +26,15 @@ Migration and seed live in `supabase/`. The implemented Phase 1 schema uses a pe
 Source of truth: `src/lib/trainer.ts` and `src/lib/schemas.ts`. Ask one question at a time, treat user text as data, quote exact answer evidence, decline unsupported scores, distinguish original doctrine from applied exercises. Provider output is rejected if evidence is absent from the answer. Mock mode provides scaffolded reflection without pretending to assess skill.
 
 ## Adaptive strategy
-Phase 1 recommends the least-practised module, breaking ties in module order. This is a coverage recommendation, not the full adaptive learning engine. Future adaptation uses repeated evidence, uncertainty, transfer tasks and review intervals rather than random questions or XP.
+Phase 2 (first slice) implements the engine in `src/lib/adaptive.ts` as pure, deterministic functions over the learner's sessions:
+
+- **Evidence log.** Every real (non-simulated) scored dimension of every answer is stored per session as `{skill, score, confidence, at}`. Within a session the latest entry per skill represents it; legacy sessions fall back to their final assessment. Simulated feedback is never evidence.
+- **Skill estimates.** Weighted mean per skill (confidence 0.4/0.7/1.0, recency half-life 30 days), with session count, trend and status. A skill is called *weak* only with ≥2 sessions below 2.5 and *strong* only with ≥3 sessions at ≥3.5, so the engine never judges from a single answer.
+- **Spaced repetition.** A Leitner box per module (review after 1, 3, 7, 14, 30, 60 days). A session whose module target skills average ≥3 moves up, <2 resets, otherwise holds. Unscored practice can raise the box only to 2, so mock mode cannot imply stable mastery.
+- **Recommendations.** One candidate per module, ranked: strengthen a weak target skill (60+) › explore an unpractised module (50) › review a due module (40 + overdue days) › advance difficulty only after success in ≥2 domains (35) › transfer to a new domain when strong in a familiar one (30) › practise ahead of the next review. Each carries a Thai/English reason and whether it rests on real evidence.
+- **Learner profile for the trainer.** The OpenAI request receives aggregates only (weak/strong skills, this module's performance and box), never past answers or journals; the system prompt forbids using it to judge the person or change the current scores.
+
+Not yet in this slice: detailed skill tree, weekly reviews, mastery projects, user-editable long-term memories, bias/mistake pattern tracking.
 
 ## Folder structure
 `src/app` pages and API; `src/components` interactive UI; `src/lib` domain, providers and storage; `supabase` migration/seed; `tests` critical domain/security tests.

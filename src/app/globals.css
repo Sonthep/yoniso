@@ -2176,3 +2176,69 @@ label,
     font-size: 10px;
   }
 }
+
+/* Phase 2 — adaptive practice plan and skill estimates */
+.practice-plan > div {
+  flex: 1;
+  min-width: 0;
+}
+.plan-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.plan-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+}
+.plan-list strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.plan-list p.muted {
+  margin: 2px 0;
+}
+.plan-list small {
+  font-size: 11px;
+}
+.plan-kind {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.plan-kind.kind-strengthen {
+  color: var(--danger);
+}
+.plan-kind.kind-transfer,
+.plan-kind.kind-advance {
+  color: var(--green);
+}
+.skill-label span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+meter.emerging {
+  opacity: 0.6;
+}
+.skills-note {
+  grid-column: 1 / -1;
+  font-size: 11px;
+}
+@media (max-width: 640px) {
+  .plan-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

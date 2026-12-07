@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startSchema, journalSchema, validateEvidence, type Session } from '../src/lib/schemas';
 import { mockProvider } from '../src/lib/trainer';
-import { recommend, skillProgress } from '../src/lib/progress';
 const session: Session = {
   id: 'a',
   moduleId: 'analytical',
@@ -46,18 +45,4 @@ test('assessment rejects invented or absent evidence and simulated scores', asyn
   assert.doesNotThrow(() => validateEvidence(result, 'actual answer'));
   result.simulated = true;
   assert.throws(() => validateEvidence(result, 'actual answer'));
-});
-test('coverage recommendation is based on completed practice only', () => {
-  assert.equal(recommend([]).id, 'analytical');
-  assert.equal(recommend([session]).id, 'analytical');
-  assert.equal(recommend([{ ...session, status: 'completed' }]).id, 'causal');
-});
-test('progress excludes active sessions and simulated assessments', async () => {
-  const assessment = await mockProvider.assess(session, 'answer');
-  assert.deepEqual(skillProgress([{ ...session, status: 'completed', assessment }]), []);
-  assessment.simulated = false;
-  assessment.dimensions[0].score = 3;
-  assessment.dimensions[0].evidence = 'answer';
-  assert.deepEqual(skillProgress([{ ...session, assessment }]), []);
-  assert.equal(skillProgress([{ ...session, status: 'completed', assessment }])[0].score, 3);
 });

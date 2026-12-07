@@ -6,6 +6,7 @@ import { readData, writeData, deleteData } from '@/lib/store';
 import { startSchema, journalSchema, type Session } from '@/lib/schemas';
 import { getModule } from '@/lib/content';
 import { trainer } from '@/lib/trainer';
+import { learnerProfile } from '@/lib/adaptive';
 export const runtime = 'nodejs';
 function fail(e: unknown) {
   const status = e instanceof HttpError ? e.status : e instanceof z.ZodError ? 400 : 500;
@@ -92,7 +93,11 @@ export async function POST(request: Request) {
         if (session.messages.length >= 80)
           throw new HttpError(400, 'ถึงจำนวนข้อความสูงสุดแล้ว กรุณาจบบทฝึก');
         rateLimit('ai:' + user.id, 8);
-        const assessment = await trainer().assess(session, answer);
+        const assessment = await trainer().assess(
+          session,
+          answer,
+          learnerProfile(data.sessions, session.moduleId),
+        );
         session.messages.push(
           { role: 'user', phase: session.phase, text: answer },
           {
@@ -102,6 +107,15 @@ export async function POST(request: Request) {
           },
         );
         session.assessment = assessment;
+        if (!assessment.simulated) {
+          const at = new Date().toISOString();
+          session.evidence = [
+            ...(session.evidence ?? []),
+            ...assessment.dimensions
+              .filter((d) => d.score !== null)
+              .map((d) => ({ skill: d.skill, score: d.score!, confidence: d.confidence, at })),
+          ];
+        }
       } else {
         if (!session.messages.some((x) => x.role === 'user' && x.phase === session.phase))
           throw new HttpError(400, 'กรุณาตอบคำถามในขั้นตอนนี้ก่อน');

@@ -3,14 +3,12 @@ import {
   Clock,
   Compass,
   Flame,
-  Leaf,
-  Lightbulb,
   NotebookPen,
   Play,
   type LucideIcon,
 } from 'lucide-react';
 import { domains, modules } from '@/lib/content';
-import { recommend, skillProgress } from '@/lib/progress';
+import { PracticePlan, SkillProgress } from './practice-plan';
 import type { Session } from '@/lib/schemas';
 import { icons, Mandala, type Lang, type StartConfig, type T, type View } from './shared';
 
@@ -30,7 +28,6 @@ export function Dashboard({
   start: (config: StartConfig) => Promise<void>;
 }) {
   const completed = sessions.filter((s) => s.status === 'completed');
-  const suggested = recommend(sessions);
   const today = new Date().toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', {
     weekday: 'long',
     day: 'numeric',
@@ -137,30 +134,7 @@ export function Dashboard({
         ))}
       </div>
       <div className="lower-grid">
-        <section className="panel recommendation">
-          <span className="icon-tile">
-            <Lightbulb size={21} />
-          </span>
-          <div>
-            <p className="eyebrow">A GENTLE NEXT STEP</p>
-            <h3>
-              {t('วันนี้ ลองฝึก', 'Today, explore')} {lang === 'th' ? suggested.name : suggested.en}
-            </h3>
-            <p className="muted">
-              {t(
-                'แนะนำจากโมดูลที่คุณฝึกสำเร็จน้อยที่สุด เพื่อค่อย ๆ สำรวจให้ครบทุกด้าน',
-                'Recommended from your least-practised module to broaden your practice.',
-              )}
-            </p>
-            <button
-              className="text-button gold"
-              disabled={busy}
-              onClick={() => quickStart(suggested.id, 15)}
-            >
-              {t('ลองบทฝึก 15 นาที', 'Try a 15-minute practice')}
-            </button>
-          </div>
-        </section>
+        <PracticePlan sessions={sessions} busy={busy} lang={lang} t={t} start={start} />
         <section className="panel journal-prompt">
           <p className="eyebrow">PAUSE & REFLECT</p>
           <h3>{t('วันนี้ คุณได้เปลี่ยนมุมมอง\nต่อเรื่องใดบ้าง?', 'What did you see\ndifferently today?')}</h3>
@@ -173,7 +147,7 @@ export function Dashboard({
       <section className="section-title">
         <h2>{t('พัฒนาการจากหลักฐาน', 'Evidence of growth')}</h2>
       </section>
-      <Progress sessions={completed} t={t} />
+      <SkillProgress sessions={sessions} lang={lang} t={t} />
     </>
   );
 }
@@ -240,49 +214,5 @@ function ModuleCard({
         </strong>
       </div>
     </button>
-  );
-}
-
-function Progress({ sessions, t }: { sessions: Session[]; t: T }) {
-  const progress = skillProgress(sessions).filter((s) => s.score !== null);
-  return (
-    <section className="panel progress-panel">
-      {!progress.length ? (
-        <>
-          <div className="empty-ring">
-            <Leaf size={28} />
-          </div>
-          <div>
-            <h3>{t('ให้พัฒนาการค่อย ๆ ปรากฏจากการฝึก', 'Let growth emerge through practice')}</h3>
-            <p className="muted">
-              {t(
-                'ยังไม่มีหลักฐานจากการประเมิน AI จริงเพียงพอ จึงยังไม่แสดงคะแนนทักษะ',
-                'There is not yet enough real AI assessment evidence to display skill scores.',
-              )}
-            </p>
-            <small className="muted">
-              {t(
-                'คะแนนเป็นเพียงข้อเสนอแนะในการฝึก ไม่ใช่ IQ หรือเครื่องมือวัดปัญญาที่ผ่านการรับรอง',
-                'Practice feedback is not IQ or a validated measure of wisdom.',
-              )}
-            </small>
-          </div>
-        </>
-      ) : (
-        <div className="skills">
-          {progress.map((p) => (
-            <div key={p.skill}>
-              <div className="skill-label">
-                <span>{p.skill}</span>
-                <span>
-                  {p.score!.toFixed(1)} / 5 · {p.count} {t('หลักฐาน', 'observations')}
-                </span>
-              </div>
-              <meter min={0} max={5} value={p.score!} />
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
   );
 }

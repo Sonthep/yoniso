@@ -37,7 +37,7 @@ node tests/smoke.mjs
 
 The production build may run without credentials, but requests will show setup instructions until connected mode is configured. Demo identity and mock AI are disabled at runtime in production.
 
-Local verification completed: six domain tests, 158 HTTP assertions across all five complete training flows, user isolation, origin checks, persistence, journal creation/deletion and workflow guards. Browser visual QA was unavailable in the development session. Supabase/OpenAI integration remains unverified without credentials. The smoke script uses disposable local identities and removes only its own test records; it must run against local demo mode.
+Local verification completed: 15 unit tests (domain and adaptive engine), 158 HTTP assertions across all five complete training flows, user isolation, origin checks, persistence, journal creation/deletion and workflow guards. Browser visual QA was unavailable in the development session. Supabase/OpenAI integration remains unverified without credentials. The smoke script uses disposable local identities and removes only its own test records; it must run against local demo mode.
 
 ## Deploy
 
@@ -49,7 +49,7 @@ See [implementation specification](docs/implementation.md). UI uses CSS tokens w
 
 The Phase 1 storage adapter uses one per-user versioned aggregate (`learner_data`) with sessions/messages/assessments/journals, protected by RLS and optimistic concurrency. This is a deliberate simplification from the full normalized target schema. Module/library definitions are bundled with the application; SQL seeds establish the initial catalog for future database-backed editorial tooling. Sources are explicitly unverified; no citations or RAG verification are fabricated.
 
-Coverage recommendations choose the least-practised module. Phase 2 adaptive learning, detailed skill trees, spaced repetition, semantic RAG, document import, causal-map studio, voice, mastery projects, streaming trainer responses, and complete English content are not implemented. All ten assessment dimensions are returned by real AI; insufficient evidence stays unscored. Evidence scores are practice feedback, not IQ, spiritual rank, or a scientifically validated wisdom measure. No score-based rank promotion is claimed.
+Phase 2 has started: an adaptive engine (evidence-weighted skill estimates, per-module spaced repetition, and a ranked practice plan with reasons) drives the dashboard, and a compact aggregate learner profile is sent to the real AI trainer. In mock mode there are no scores, so the plan relies on coverage and review timing only and says so. Detailed skill trees, weekly reviews, user-editable long-term memory, semantic RAG, document import, causal-map studio, voice, mastery projects, streaming trainer responses, and complete English content are not implemented. All ten assessment dimensions are returned by real AI; insufficient evidence stays unscored. Evidence scores are practice feedback, not IQ, spiritual rank, or a scientifically validated wisdom measure. No score-based rank promotion is claimed.
 
 Current rate limiting is in-process and not durable across multiple instances. A shared limiter, bounded aggregate archival, full account deletion/recovery workflow, verified knowledge sources, connected-service integration testing, accessibility audit, and deployment review remain production hardening work. Learning-data deletion clears app records; deleting the Supabase Auth identity currently requires an administrator.
 
