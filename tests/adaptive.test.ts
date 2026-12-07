@@ -95,6 +95,7 @@ test('simulated (unscored) practice never becomes evidence of ability', () => {
     feedback: 'mock',
     question: 'q',
     nextExercise: 'n',
+    patterns: [],
     memoryCandidates: [],
     dimensions: dimensions.map((skill) => ({
       skill,
@@ -118,6 +119,7 @@ test('legacy sessions without an evidence log fall back to their final real asse
     feedback: 'f',
     question: 'q',
     nextExercise: 'n',
+    patterns: [],
     memoryCandidates: [],
     dimensions: dimensions.map((skill) => ({
       skill,

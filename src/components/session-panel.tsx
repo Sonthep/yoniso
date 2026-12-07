@@ -2,20 +2,25 @@ import { useEffect, useState } from 'react';
 import { Check, Lightbulb, Send, Sparkles } from 'lucide-react';
 import { getModule, phases } from '@/lib/content';
 import type { Session } from '@/lib/schemas';
-import { Heading, type T } from './shared';
+import { Heading, type Lang, type T } from './shared';
+import { SessionPatterns, type Dispute } from './thinking-patterns';
 
 export function SessionPanel({
   session: s,
   busy,
   action,
   t,
+  lang,
   mock,
+  dispute,
 }: {
   session: Session;
   busy: boolean;
   action: (a: string, input?: Record<string, unknown>) => Promise<void>;
   t: T;
+  lang: Lang;
   mock: boolean;
+  dispute: Dispute;
 }) {
   const [answer, setAnswer] = useState('');
   const [reflection, setReflection] = useState('');
@@ -166,6 +171,7 @@ export function SessionPanel({
         </section>
       </div>
       {s.assessment && <AssessmentPanel assessment={s.assessment} t={t} />}
+      <SessionPatterns session={s} busy={busy} t={t} lang={lang} dispute={dispute} />
     </>
   );
 }

@@ -213,10 +213,25 @@ try {
   await call(learner, 'memoryDelete', { id: goal.id });
   assert.equal((await read(learner)).memories.length, 0);
   checks++;
+  // Thinking patterns: mock AI records none, and disputes need a real record.
+  const learnerSession = (await read(learner)).sessions[0];
+  assert.equal(learnerSession.patternLog, undefined);
+  checks++;
+  await call(
+    learner,
+    'patternDispute',
+    {
+      id: learnerSession.id,
+      recordId: '00000000-0000-4000-8000-000000000000',
+      pattern: 'hasty_generalization',
+      disputed: true,
+    },
+    404,
+  );
   await call(cookie, 'start', { moduleId: 'invalid', duration: 10 }, 400);
   await call(cookie, 'deleteData', { confirm: 'wrong' }, 400);
   console.log(
-    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal, weekly notes, mastery projects, learning memory and unscored mock feedback.`,
+    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal, weekly notes, mastery projects, learning memory, thinking patterns and unscored mock feedback.`,
   );
 } finally {
   for (const cookie of cookies) {

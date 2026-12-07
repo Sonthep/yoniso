@@ -73,6 +73,7 @@ export async function POST(request: Request) {
         'memoryDelete',
         'memoryReview',
         'memoryPrefs',
+        'patternDispute',
         'deleteData',
       ])
       .parse(input.action);
@@ -229,6 +230,18 @@ export async function POST(request: Request) {
         hidden: [...hidden].slice(-500),
       };
       result = data.memoryPrefs;
+    } else if (action === 'patternDispute') {
+      // Allowed on completed sessions too: disputing is a review action.
+      const sessionId = z.uuid().parse(input.id);
+      const recordId = z.uuid().parse(input.recordId);
+      const pattern = z.string().max(60).parse(input.pattern);
+      const disputed = z.boolean().parse(input.disputed);
+      const target = data.sessions.find((s) => s.id === sessionId);
+      const record = target?.patternLog?.find((r) => r.id === recordId);
+      const entry = record?.patterns.find((p) => p.pattern === pattern);
+      if (!entry) throw new HttpError(404, 'ไม่พบรูปแบบนี้');
+      entry.disputed = disputed || undefined;
+      result = target;
     } else if (action === 'deleteJournal') {
       const id = z.uuid().parse(input.id);
       data.journals = data.journals.filter((j) => j.id !== id);
@@ -247,6 +260,8 @@ export async function POST(request: Request) {
         if (session.messages.length >= 80)
           throw new HttpError(400, 'ถึงจำนวนข้อความสูงสุดแล้ว กรุณาจบบทฝึก');
         rateLimit('ai:' + user.id, 8);
+        const attempt =
+          session.messages.filter((x) => x.role === 'user' && x.phase === session.phase).length + 1;
         const assessment = await trainer().assess(
           session,
           answer,
@@ -270,6 +285,10 @@ export async function POST(request: Request) {
         session.assessment = assessment;
         if (!assessment.simulated) {
           const at = new Date().toISOString();
+          session.patternLog = [
+            ...(session.patternLog ?? []),
+            { id: randomUUID(), phase: session.phase, attempt, at, patterns: assessment.patterns },
+          ].slice(-80);
           session.evidence = [
             ...(session.evidence ?? []),
             ...assessment.dimensions

@@ -2859,3 +2859,135 @@ meter.emerging {
 .memory-preview select {
   width: auto;
 }
+
+/* Phase 2 — thinking patterns */
+.pattern-list {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+}
+.pattern-card {
+  border-left: 3px solid var(--border);
+}
+.pattern-card.status-recurring {
+  border-left-color: var(--danger);
+}
+.pattern-card.status-improving {
+  border-left-color: var(--green);
+}
+.pattern-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pattern-head h3 {
+  margin: 2px 0 4px;
+  font-size: 17px;
+}
+.pattern-head p.muted {
+  margin: 0;
+  font-size: 13px;
+}
+.pattern-status {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.pattern-status.recurring {
+  color: var(--danger);
+}
+.pattern-status.improving {
+  color: var(--green);
+}
+.pattern-numbers {
+  text-align: center;
+  flex-shrink: 0;
+}
+.pattern-numbers strong {
+  display: block;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--accent);
+  font-family: 'Cormorant Garamond', serif;
+}
+.pattern-numbers small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.pattern-meta {
+  font-size: 12px;
+  margin: 8px 0;
+}
+.pattern-check {
+  font-size: 13px;
+  background: var(--gold-bg);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0 0 8px;
+}
+.pattern-quotes {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pattern-quotes li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--card);
+}
+.pattern-quotes li > div {
+  min-width: 0;
+  flex: 1;
+}
+.pattern-quotes p {
+  margin: 2px 0;
+  font-size: 13px;
+}
+.pattern-quotes small {
+  font-size: 11px;
+}
+.pattern-quotes li.is-disputed {
+  opacity: 0.55;
+}
+.pattern-quotes li.is-disputed p:first-of-type {
+  text-decoration: line-through;
+}
+.pattern-quotes .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.session-patterns {
+  margin-top: 18px;
+}
+.session-patterns h3,
+.pattern-glossary h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+.pattern-glossary {
+  margin-bottom: 36px;
+}
+.pattern-glossary dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px 24px;
+}
+.pattern-glossary dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pattern-glossary dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+}

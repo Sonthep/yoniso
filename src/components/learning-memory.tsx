@@ -19,6 +19,7 @@ const categoryLabel: Record<Memory['category'], [string, string]> = {
 const derivedLabel: Record<DerivedKind, [string, string]> = {
   demonstrated: ['ทักษะที่แสดงให้เห็น', 'Demonstrated skill'],
   weak: ['ทักษะที่ยังพัฒนาได้', 'Developing skill'],
+  pattern: ['รูปแบบความคิดที่พบซ้ำ', 'Recurring thinking pattern'],
   exercise: ['บทฝึกก่อนหน้า', 'Previous exercise'],
   project: ['โครงการฝึกฝน', 'Mastery project'],
 };

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dimensions } from './content';
+import { patternIds, type PatternId } from './pattern-catalog';
 export const startSchema = z.object({
   moduleId: z.enum(['analytical', 'causal', 'learning', 'practical', 'mastery']),
   duration: z.union([z.literal(10), z.literal(15), z.literal(30), z.literal(60)]),
@@ -52,6 +53,16 @@ export const assessmentSchema = z.object({
     )
     .length(10),
   nextExercise: z.string().max(2000),
+  /** Up to three reasoning patterns seen in this answer, each quoting it. */
+  patterns: z
+    .array(
+      z.object({
+        pattern: z.enum(patternIds),
+        evidence: z.string().max(500),
+        note: z.string().max(300),
+      }),
+    )
+    .max(3),
   /** Up to two learning memories the AI proposes, each quoting the answer. */
   memoryCandidates: z
     .array(
@@ -68,6 +79,15 @@ export type Skill = (typeof dimensions)[number];
 export type Confidence = 'low' | 'medium' | 'high';
 /** One real (non-simulated) scored observation, kept for every answer. */
 export type EvidenceEntry = { skill: Skill; score: number; confidence: Confidence; at: string };
+/** Patterns the real AI saw in one assessed answer. */
+export type PatternRecord = {
+  id: string;
+  phase: number;
+  /** 1-based count of the learner's answers in this phase at assessment time. */
+  attempt: number;
+  at: string;
+  patterns: { pattern: PatternId; evidence: string; note: string; disputed?: boolean }[];
+};
 export type Session = {
   id: string;
   moduleId: string;
@@ -85,6 +105,8 @@ export type Session = {
   assessment?: Assessment;
   /** Compact log of every real scored observation in this session (Phase 2). */
   evidence?: EvidenceEntry[];
+  /** One record per real assessed answer, even when no pattern was seen. */
+  patternLog?: PatternRecord[];
 };
 export type Journal = z.infer<typeof journalSchema> & { id: string; createdAt: string };
 export const weeklyNoteSchema = z.object({
@@ -172,6 +194,11 @@ export type UserData = {
 };
 export function validateEvidence(raw: unknown, answer: string): Assessment {
   const parsed = assessmentSchema.parse(raw);
+  for (const p of parsed.patterns) {
+    if (parsed.simulated) throw new Error('Mock assessment cannot detect patterns');
+    if (!p.evidence.trim() || !answer.includes(p.evidence))
+      throw new Error('Patterns must quote the user answer');
+  }
   for (const c of parsed.memoryCandidates) {
     if (parsed.simulated) throw new Error('Mock assessment cannot propose memories');
     if (!c.evidence.trim() || !answer.includes(c.evidence))

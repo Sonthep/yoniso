@@ -14,6 +14,8 @@
  */
 import { dimensions, domains, modules, type ModuleId } from './content';
 import type { Confidence, EvidenceEntry, Session, Skill } from './schemas';
+import { patternCatalog } from './pattern-catalog';
+import { recurringPatterns } from './patterns';
 
 export type { EvidenceEntry, Skill };
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
@@ -257,11 +259,31 @@ export function recommendations(
   const skills = skillEstimates(sessions, now);
   const schedule = reviewSchedule(sessions, now);
   const home = favouriteDomain(sessions);
+  const recurring = recurringPatterns(sessions, now);
 
   const candidates = schedule.map((sch, order): Recommendation & { order: number } => {
     const m = modules.find((x) => x.id === sch.moduleId)!;
     const level = difficulties.indexOf(sch.lastDifficulty);
     const options: Recommendation[] = [];
+
+    // Plan §8: a recurring reasoning pattern adds practice on its antidote.
+    const pattern = recurring.find((p) => patternCatalog[p.pattern].module === sch.moduleId);
+    if (pattern) {
+      const info = patternCatalog[pattern.pattern];
+      options.push({
+        moduleId: sch.moduleId,
+        kind: 'strengthen',
+        domain: home,
+        difficulty: difficulties[level],
+        duration: 15,
+        priority: 65 + Math.min(pattern.sessions, 5) * 2, // 69–75: above any overdue review (≤68)
+        evidenceBased: true,
+        reason: {
+          th: `ฝึกสังเกต “${info.th}” ที่พบใน ${pattern.sessions} บทฝึก ด้วย${m.name}`,
+          en: `Work on “${info.en}”, seen in ${pattern.sessions} sessions, with ${m.en}`,
+        },
+      });
+    }
 
     const weakest = skills
       .filter((s) => s.weak && moduleSkills[sch.moduleId].includes(s.skill))
@@ -394,6 +416,10 @@ export function learnerProfile(sessions: Session[], moduleId: string, now = new 
       : null,
     weakSkills: skills.filter((s) => s.weak).map((s) => ({ skill: s.skill, estimate: s.estimate })),
     strongSkills: skills.filter((s) => s.strong).map((s) => s.skill),
+    recurringPatterns: recurringPatterns(sessions, now).map((p) => ({
+      pattern: p.pattern,
+      sessions: p.sessions,
+    })),
     note: 'Aggregated practice feedback, not a diagnosis. Use only to choose what to probe next.',
   };
 }

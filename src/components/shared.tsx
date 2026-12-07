@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Mountain,
   Network,
+  Repeat,
   NotebookPen,
   Sparkles,
   Target,
@@ -27,6 +28,7 @@ export type View =
   | 'library'
   | 'history'
   | 'memory'
+  | 'patterns'
   | 'settings'
   | 'session';
 export type User = { id: string; email: string; demo: boolean } | null;
@@ -37,6 +39,7 @@ export const nav = [
   { id: 'training', th: 'พื้นที่ฝึกความคิด', en: 'Training center', icon: Compass },
   { id: 'journal', th: 'บันทึกปัญญา', en: 'Wisdom journal', icon: NotebookPen },
   { id: 'mastery', th: 'โครงการฝึกฝน', en: 'Mastery projects', icon: Mountain },
+  { id: 'patterns', th: 'รูปแบบการคิด', en: 'Thinking patterns', icon: Repeat },
   { id: 'tree', th: 'แผนผังทักษะ', en: 'Skill tree', icon: GitFork },
   { id: 'review', th: 'สรุปรายสัปดาห์', en: 'Weekly review', icon: CalendarCheck },
   { id: 'library', th: 'คลังความรู้', en: 'Wisdom library', icon: BookOpen },

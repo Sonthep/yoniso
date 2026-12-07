@@ -13,6 +13,7 @@ import { SettingsPanel } from './settings';
 import { SkillTreePanel } from './skill-tree-panel';
 import { MasteryProjects } from './mastery-projects';
 import { LearningMemory } from './learning-memory';
+import { ThinkingPatterns } from './thinking-patterns';
 import { api, type Lang, type StartConfig, type User, type View } from './shared';
 import { Training } from './training';
 import { WeeklyReviewPanel } from './weekly-review';
@@ -225,7 +226,14 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                   busy={busy}
                   action={sessionAction}
                   t={t}
+                  lang={lang}
                   mock={mock}
+                  dispute={(input) =>
+                    run(async () => {
+                      setSession(await api('patternDispute', input));
+                      await refresh();
+                    })
+                  }
                 />
               )}
               {view === 'journal' && (
@@ -262,6 +270,15 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                       await refresh();
                     })
                   }
+                />
+              )}
+              {view === 'patterns' && (
+                <ThinkingPatterns
+                  sessions={data.sessions}
+                  busy={busy}
+                  lang={lang}
+                  t={t}
+                  start={start}
                 />
               )}
               {view === 'memory' && (

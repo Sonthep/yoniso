@@ -15,6 +15,8 @@
  */
 import { learnerProfile, skillEstimates, type Skill } from './adaptive';
 import { getModule } from './content';
+import { patternCatalog } from './pattern-catalog';
+import { recurringPatterns } from './patterns';
 import type { Memory, MemoryPrefs, UserData } from './schemas';
 
 export const MAX_MEMORIES = 200;
@@ -27,7 +29,7 @@ const DAY = 86_400_000;
 export const defaultPrefs: MemoryPrefs = { useWithAI: true, hidden: [] };
 export const prefsOf = (data: Pick<UserData, 'memoryPrefs'>) => data.memoryPrefs ?? defaultPrefs;
 
-export type DerivedKind = 'demonstrated' | 'weak' | 'exercise' | 'project';
+export type DerivedKind = 'demonstrated' | 'weak' | 'pattern' | 'exercise' | 'project';
 export type DerivedMemory = { key: string; kind: DerivedKind; th: string; en: string };
 
 /** Memories the system derives from records. Read-only; the learner can hide them. */
@@ -48,6 +50,15 @@ export function derivedMemories(data: UserData, now = new Date()): DerivedMemory
         th: `ยังพัฒนาได้: ${s.skill} (ประมาณ ${s.estimate}/5 จาก ${s.sessions} บทฝึก)`,
         en: `Still developing: ${s.skill} (about ${s.estimate}/5 over ${s.sessions} sessions)`,
       });
+  }
+  for (const p of recurringPatterns(data.sessions, now)) {
+    const info = patternCatalog[p.pattern];
+    out.push({
+      key: `pattern:${p.pattern}`,
+      kind: 'pattern',
+      th: `รูปแบบที่พบซ้ำ: ${info.th} (${p.sessions} บทฝึก)`,
+      en: `Recurring pattern: ${info.en} (${p.sessions} sessions)`,
+    });
   }
   const completed = data.sessions
     .filter((s) => s.status === 'completed' && s.completedAt)
@@ -130,6 +141,9 @@ export function memoryContext(data: UserData, moduleId: string, now = new Date()
       ...profile,
       weakSkills: profile.weakSkills.filter((s) => notHidden('skill-weak', s.skill)),
       strongSkills: profile.strongSkills.filter((s) => notHidden('skill-strong', s)),
+      recurringPatterns: profile.recurringPatterns.filter(
+        (p) => !hidden.has(`pattern:${p.pattern}`),
+      ),
     },
     memories,
     recentSessions,
