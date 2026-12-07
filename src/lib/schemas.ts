@@ -62,7 +62,19 @@ export type Session = {
   evidence?: EvidenceEntry[];
 };
 export type Journal = z.infer<typeof journalSchema> & { id: string; createdAt: string };
-export type UserData = { sessions: Session[]; journals: Journal[] };
+export const weeklyNoteSchema = z.object({
+  weekStart: z.iso.date().refine((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 1, {
+    message: 'weekStart must be a Monday',
+  }),
+  note: z.string().trim().min(1).max(5000),
+});
+export type WeeklyNote = z.infer<typeof weeklyNoteSchema> & { updatedAt: string };
+export type UserData = {
+  sessions: Session[];
+  journals: Journal[];
+  /** One learner-written reflection per Bangkok week (Phase 2). */
+  weeklyNotes?: WeeklyNote[];
+};
 export function validateEvidence(raw: unknown, answer: string): Assessment {
   const parsed = assessmentSchema.parse(raw);
   for (const d of parsed.dimensions) {

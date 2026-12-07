@@ -12,6 +12,7 @@ import { SessionPanel } from './session-panel';
 import { SettingsPanel } from './settings';
 import { api, type Lang, type StartConfig, type User, type View } from './shared';
 import { Training } from './training';
+import { WeeklyReviewPanel } from './weekly-review';
 
 export function Workspace({ user, demo, mock }: { user: User; demo: boolean; mock: boolean }) {
   const [view, setView] = useState<View>('dashboard');
@@ -241,6 +242,22 @@ export function Workspace({ user, demo, mock }: { user: User; demo: boolean; moc
                     run(async () => {
                       await api('deleteJournal', { id });
                       await refresh();
+                    })
+                  }
+                />
+              )}
+              {view === 'review' && (
+                <WeeklyReviewPanel
+                  data={data}
+                  busy={busy}
+                  lang={lang}
+                  t={t}
+                  start={start}
+                  saveNote={(input) =>
+                    run(async () => {
+                      await api('weeklyNote', input);
+                      await refresh();
+                      setNotice(t('บันทึกสรุปสัปดาห์แล้ว', 'Weekly reflection saved'));
                     })
                   }
                 />

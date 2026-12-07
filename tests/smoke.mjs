@@ -106,10 +106,25 @@ try {
   await call(cookie, 'deleteJournal', { id: entry.id });
   assert.equal((await read(cookie)).journals.length, 0);
   checks++;
+  const monday = (() => {
+    const local = new Date(Date.now() + 7 * 3_600_000);
+    local.setUTCDate(local.getUTCDate() - ((local.getUTCDay() + 6) % 7));
+    return local.toISOString().slice(0, 10);
+  })();
+  await call(cookie, 'weeklyNote', { weekStart: monday, note: 'First weekly reflection' });
+  await call(cookie, 'weeklyNote', { weekStart: monday, note: 'Revised weekly reflection' });
+  const notes = (await read(cookie)).weeklyNotes;
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].note, 'Revised weekly reflection');
+  checks++;
+  assert.equal((await read(cookies[1])).weeklyNotes, undefined);
+  checks++;
+  await call(cookie, 'weeklyNote', { weekStart: '2026-12-08', note: 'Not a Monday' }, 400);
+  await call(cookie, 'weeklyNote', { weekStart: monday, note: '   ' }, 400);
   await call(cookie, 'start', { moduleId: 'invalid', duration: 10 }, 400);
   await call(cookie, 'deleteData', { confirm: 'wrong' }, 400);
   console.log(
-    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal and unscored mock feedback.`,
+    `PASS: ${checks} HTTP assertions; five complete modules, persistence, identity isolation, CSRF, workflow guards, journal, weekly notes and unscored mock feedback.`,
   );
 } finally {
   for (const cookie of cookies) {

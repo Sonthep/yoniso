@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { body, HttpError, rateLimit, requireIdentity, sameOrigin } from '@/lib/server';
 import { readData, writeData, deleteData } from '@/lib/store';
-import { startSchema, journalSchema, type Session } from '@/lib/schemas';
+import { startSchema, journalSchema, weeklyNoteSchema, type Session } from '@/lib/schemas';
 import { getModule } from '@/lib/content';
 import { trainer } from '@/lib/trainer';
 import { learnerProfile } from '@/lib/adaptive';
@@ -39,7 +39,16 @@ export async function POST(request: Request) {
     rateLimit(user.id);
     const input = await body(request);
     const action = z
-      .enum(['start', 'answer', 'advance', 'hint', 'journal', 'deleteJournal', 'deleteData'])
+      .enum([
+        'start',
+        'answer',
+        'advance',
+        'hint',
+        'journal',
+        'deleteJournal',
+        'weeklyNote',
+        'deleteData',
+      ])
       .parse(input.action);
     if (action === 'deleteData') {
       if (input.confirm !== 'DELETE') throw new HttpError(400, 'กรุณายืนยันการลบ');
@@ -74,6 +83,16 @@ export async function POST(request: Request) {
         createdAt: new Date().toISOString(),
       };
       data.journals.unshift(entry);
+      result = entry;
+    } else if (action === 'weeklyNote') {
+      // Upsert: one reflection per week; keep at most a year of them.
+      const entry = { ...weeklyNoteSchema.parse(input), updatedAt: new Date().toISOString() };
+      data.weeklyNotes = [
+        entry,
+        ...(data.weeklyNotes ?? []).filter((n) => n.weekStart !== entry.weekStart),
+      ]
+        .sort((a, b) => b.weekStart.localeCompare(a.weekStart))
+        .slice(0, 53);
       result = entry;
     } else if (action === 'deleteJournal') {
       const id = z.uuid().parse(input.id);

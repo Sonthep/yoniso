@@ -34,7 +34,9 @@ Phase 2 (first slice) implements the engine in `src/lib/adaptive.ts` as pure, de
 - **Recommendations.** One candidate per module, ranked: strengthen a weak target skill (60+) › explore an unpractised module (50) › review a due module (40 + overdue days) › advance difficulty only after success in ≥2 domains (35) › transfer to a new domain when strong in a familiar one (30) › practise ahead of the next review. Each carries a Thai/English reason and whether it rests on real evidence.
 - **Learner profile for the trainer.** The OpenAI request receives aggregates only (weak/strong skills, this module's performance and box), never past answers or journals; the system prompt forbids using it to judge the person or change the current scores.
 
-Not yet in this slice: detailed skill tree, weekly reviews, mastery projects, user-editable long-term memories, bias/mistake pattern tracking.
+**Weekly review** (`src/lib/review.ts`, Weekly review page): a Monday–Sunday summary in Asia/Bangkok time with completed/started sessions vs. the previous week, practice days, planned minutes, contexts, journal count, answer revisions and hints (self-correction signals), real-evidence skill changes against the learner's earlier average, and the learner's own take-aways (session reflections and journal lessons) for retrieval. For the current week it adds the engine's top focus and modules due by the end of next week. The learner can write one reflection per week (`weeklyNotes` in the learner aggregate, upserted, at most 53 kept, included in export and deletion) and page back 12 weeks.
+
+Not yet: detailed skill tree, mastery projects, user-editable long-term memories, bias/mistake pattern tracking.
 
 ## Folder structure
 `src/app` pages and API; `src/components` interactive UI; `src/lib` domain, providers and storage; `supabase` migration/seed; `tests` critical domain/security tests.
